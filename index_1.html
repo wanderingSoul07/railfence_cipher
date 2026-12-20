@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rail Fence Cipher: Information Security Project</title>
+<meta name="claude:search" content="Educational website about the Rail Fence (zigzag) transposition cipher. Explains the algorithm with a worked example, offers a live encrypt and decrypt demo with a zigzag visualizer, a brute-force and frequency-analysis attack demo, limitations, countermeasures and real-world uses. Includes the student team details for an information security course project.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Literata:wght@400;600&display=swap">
+<style>
+:root{--bg:#f1f4ee;--surface:#fff;--ink:#1c2b24;--muted:#53625a;--line:#d5ddd3;--chip:#e6ece3;--acc:#b4235a;--acc2:#b07d00;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12201b;--surface:#1a2c25;--ink:#e8efe9;--muted:#a5b4ab;--line:#2c4238;--chip:#233a30;--acc:#ff7aa8;--acc2:#f2c14e;--on:#12201b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12201b;--surface:#1a2c25;--ink:#e8efe9;--muted:#a5b4ab;--line:#2c4238;--chip:#233a30;--acc:#ff7aa8;--acc2:#f2c14e;--on:#12201b;color-scheme:dark}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 56px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.7 Literata,Georgia,serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:20}
+h1,h2,h3,nav,button,label,th{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);display:flex;gap:.25rem;overflow-x:auto;padding:.4rem .75rem;align-items:center}
+nav a{color:var(--ink);text-decoration:none;padding:.35rem .7rem;border-radius:8px;white-space:nowrap;font-weight:500;font-size:.95rem}
+nav a:hover{background:var(--chip)}
+nav button{margin-left:auto}
+main{max-width:860px;margin:0 auto;padding:0 1.1rem 3rem}
+section{padding:2.6rem 0 .5rem}
+h1{font-size:clamp(2.2rem,8vw,3.6rem);line-height:1.05;margin:.2rem 0 .8rem;letter-spacing:-.02em}
+h2{font-size:1.7rem;margin:0 0 .8rem;letter-spacing:-.01em}
+h3{font-size:1.1rem;margin:1.4rem 0 .3rem}
+p{margin:.6rem 0}
+.lead{font-size:1.2rem;color:var(--muted);max-width:60ch}
+.hero{padding-top:2.2rem}
+button,.btn{font:600 .95rem "Bricolage Grotesque",system-ui,sans-serif;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:.5rem .9rem;cursor:pointer}
+button.p{background:var(--acc);color:var(--on);border-color:var(--acc)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.2rem;margin:1rem 0}
+.grid{display:grid;gap:3px;overflow-x:auto;padding:.4rem 0 .6rem;justify-content:start}
+.c{width:2rem;height:2rem;border-radius:5px;display:flex;align-items:center;justify-content:center;font:600 .95rem ui-monospace,Menlo,monospace;transition:opacity .25s}
+.c.e{background:var(--chip);opacity:.5}
+.c.f{color:#fff}
+.c.h{opacity:0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+textarea,input[type=text]{width:100%;font:1rem ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:.6rem}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.6rem 0}
+.out{background:var(--chip);border-radius:8px;padding:.7rem .9rem;min-height:2.6rem;font-size:1.05rem}
+ol,ul{padding-left:1.3rem}li{margin:.35rem 0}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+tr.best td{background:var(--chip);font-weight:600}
+.bar{height:.6rem;background:var(--acc);border-radius:4px;min-width:2px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:130px;padding-top:.5rem;overflow-x:auto}
+.col{flex:1 0 18px;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.pair{display:flex;align-items:flex-end;gap:1px;height:calc(100% - 1.2rem)}
+.pair i{display:block;width:7px;border-radius:2px 2px 0 0}
+.col small{font:600 .7rem "Bricolage Grotesque",sans-serif;color:var(--muted)}
+.key{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;vertical-align:-1px;margin-right:.3rem}
+footer{border-top:1px solid var(--line);padding:1.5rem 1.1rem;text-align:center;color:var(--muted);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.c{transition:none}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections">
+<a href="#how">How it works</a><a href="#demo">Live demo</a><a href="#limits">Limitations</a><a href="#attack">Attacks</a><a href="#defence">Countermeasures</a><a href="#uses">Real-world use</a><a href="#end">Conclusion</a><a href="#team">Project info</a>
+<button id="theme" type="button" aria-label="Switch light or dark theme">Theme</button>
+</nav>
+<main>
+<section class="hero">
+<p style="margin:0;color:var(--muted);font-weight:600">Information Security Project | Data Science (C)</p>
+<h1>The Rail Fence cipher</h1>
+<p class="lead">A transposition cipher that writes a message in a zigzag across rails and reads it off row by row. It hides the order of the letters, not the letters themselves.</p>
+<div class="grid" id="heroGrid" aria-label="Zigzag of the words RAIL FENCE on three rails"></div>
+</section>
+
+<section id="how">
+<h2>How it works</h2>
+<p>The Rail Fence cipher (also called the Zigzag cipher) is a transposition cipher. The key is the number of rails, <b>k</b>. Letters are never changed, only moved.</p>
+<p>This project studies the <b>basic zigzag version</b> of the cipher. Related variants include the offset version (the zigzag starts partway down the rails), the route cipher, and the simple Reverse cipher.</p>
+<h3>Encryption</h3>
+<ol>
+<li>Draw k horizontal rails.</li>
+<li>Write the plaintext diagonally down the rails, then bounce back up when you reach the bottom, and repeat.</li>
+<li>Read the rails from top to bottom, left to right. That sequence is the ciphertext.</li>
+</ol>
+<h3>Decryption</h3>
+<p>The receiver knows k and the message length, so they rebuild the same zigzag path, fill the rails in order with the ciphertext letters, and then read the letters back along the zigzag.</p>
+<div class="box">
+<b>Worked example:</b> plaintext <span class="mono">HELLOWORLD</span>, k = 3
+<div class="grid" id="exGrid"></div>
+<p>Rail 1 gives <span class="mono">HOL</span>, rail 2 gives <span class="mono">ELWRD</span>, rail 3 gives <span class="mono">LO</span>.<br>Ciphertext: <b class="mono">HOLELWRDLO</b></p>
+</div>
+</section>
+
+<section id="demo">
+<h2>Live demo</h2>
+<div class="box">
+<label for="inp"><b>Your text</b></label>
+<textarea id="inp" rows="2">WE ARE DISCOVERED FLEE AT ONCE</textarea>
+<div class="row"><label for="k"><b>Rails (k): <span id="kv">3</span></b></label></div>
+<input type="range" id="k" min="2" max="10" value="3">
+<div class="row">
+<button id="mE" type="button" aria-pressed="true">Encrypt</button>
+<button id="mD" type="button" aria-pressed="false">Decrypt</button>
+<label><input type="checkbox" id="ns" checked> Remove spaces</label>
+</div>
+<p><b>Result</b></p>
+<div class="out mono" id="res" aria-live="polite"></div>
+<div class="row"><button id="cp" type="button">Copy result</button><button id="an" class="p" type="button">Animate zigzag</button></div>
+<div class="grid" id="demoGrid"></div>
+<div id="rails" class="mono"></div>
+</div>
+</section>
+
+<section id="limits">
+<h2>Limitations and drawbacks</h2>
+<ul>
+<li><b>Tiny key space.</b> The number of rails can only go from 2 up to the message length minus 1. A 100-letter message has fewer than 100 possible keys.</li>
+<li><b>Letter frequencies leak.</b> Every plaintext letter appears in the ciphertext the same number of times, so the frequency profile still looks like English.</li>
+<li><b>Predictable structure.</b> The first letter always stays first, and with few rails whole chunks of the text stay close to their original place.</li>
+<li><b>No diffusion or confusion.</b> Changing one plaintext letter changes only one ciphertext letter, and there is no substitution to hide meaning.</li>
+<li><b>Easy to break with a known word.</b> A single guessed word is enough to confirm the key.</li>
+</ul>
+</section>
+
+<section id="attack">
+<h2>Attacks and the attack demo</h2>
+<p><b>Brute force:</b> try every rail count and keep the output that reads like English. <b>Frequency analysis:</b> if the letter counts already match English, the cipher is a transposition, so the attacker only needs to search for the order. <b>Known plaintext (crib):</b> if a word such as THE or SECURITY is expected in the message, only keys that reveal it are kept.</p>
+<div class="box">
+<label for="ct"><b>Paste ciphertext (no key needed)</b></label>
+<textarea id="ct" rows="3"></textarea>
+<label for="crib"><b>Known word in the message (optional)</b></label>
+<input type="text" id="crib" placeholder="for example SECURITY">
+<div class="row"><button id="run" class="p" type="button">Run attack</button></div>
+<div id="best" class="out"></div>
+<div class="tbl"><table><thead><tr><th>Rails</th><th>English score</th><th>Decrypted guess</th><th>Crib</th></tr></thead><tbody id="tb"></tbody></table></div>
+<h3>Letter frequency: ciphertext vs normal English</h3>
+<div class="chart" id="chart" role="img" aria-label="Bar chart comparing ciphertext letter frequency with English"></div>
+<p><span class="key" style="background:var(--acc)"></span>Ciphertext &nbsp; <span class="key" style="background:var(--acc2)"></span>Typical English. The bars line up because transposition never changes which letters are used.</p>
+</div>
+</section>
+
+<section id="defence">
+<h2>Countermeasures</h2>
+<ul>
+<li><b>Combine ciphers.</b> Apply a substitution cipher first, then the rail fence. A product cipher hides both letter identity and order.</li>
+<li><b>Add more to the key.</b> Use a starting offset, a different path, or several rounds of transposition with different rail counts.</li>
+<li><b>Pad the message.</b> Insert random filler letters so the length and the end of the zigzag are not obvious.</li>
+<li><b>Use longer, varied messages</b> and never reuse the same key for everything.</li>
+<li><b>Move to modern cryptography.</b> AES with random 128 or 256-bit keys, used with a secure mode such as GCM, has a key space that cannot be searched. Modern ciphers also use permutation steps, but together with strong substitution and many rounds.</li>
+</ul>
+</section>
+
+<section id="uses">
+<h2>Real-world use</h2>
+<ul>
+<li><b>History:</b> zigzag transposition was reportedly used for field messages in the American Civil War, and similar route ciphers were common in military and diplomatic communication.</li>
+<li><b>Education:</b> it is a standard first example of transposition in cryptography and information security courses.</li>
+<li><b>Puzzles and CTFs:</b> it often appears in capture-the-flag challenges and puzzle hunts as an early layer to decode.</li>
+<li><b>Today:</b> it is not secure for real data. Its idea, rearranging positions, survives as the permutation step inside modern block ciphers.</li>
+</ul>
+</section>
+
+<section id="end">
+<h2>Conclusion</h2>
+<p>The Rail Fence cipher is simple to learn and a good way to understand transposition. However, its very small key space and unchanged letter frequencies make it easy to break with brute force, frequency analysis or a known word. It is useful for education and puzzles, but real data needs modern ciphers such as AES.</p>
+</section>
+
+<section id="team">
+<h2>Project info</h2>
+<div class="box">
+<p><b>Course:</b> Information Security (cipher study project with viva)<br><b>Cipher studied:</b> Rail Fence cipher<br><b>Section:</b> Data Science (C)<br><b>Submitted to:</b> Ma’am Aneeza</p>
+<div class="tbl"><table><thead><tr><th>Name</th><th>Roll number</th></tr></thead><tbody>
+<tr><td>Muhammad Sheraz</td><td>25011598-066</td></tr>
+<tr><td>Ali Amaan</td><td>25011598-080</td></tr>
+<tr><td>Muhammad Saud</td><td>25011598-081</td></tr>
+</tbody></table></div>
+</div>
+</section>
+</main>
+<footer>Rail Fence cipher project · Data Science (C)</footer>
+<script>
+const $=id=>document.getElementById(id);
+const COL=["#b4235a","#b07d00","#0f766e","#7c3aed","#c2410c","#1d6f42","#9d174d","#4d5bd6","#a16207","#0e7490"];
+const EN=[8.2,1.5,2.8,4.3,12.7,2.2,2,6.1,7,.15,.77,4,2.4,6.7,7.5,1.9,.1,6,6.3,9.1,2.8,1,2.4,.15,2,.07];
+const BI=["TH","HE","IN","ER","AN","RE","ON","AT","EN","ND","TI","ES","OR","TE","OF","ED","IS","IT","AL","AR","ST","TO","NT","NG"],TRI=["THE","AND","ING","ION","ENT","FOR","TIO","ERE"];
+function pat(n,k){const r=[];let w=0,d=1;for(let i=0;i<n;i++){r.push(w);w+=d;if(w===k-1||w===0)d=-d}return r}
+function order(n,k){const p=pat(n,k);return [...p.keys()].sort((a,b)=>p[a]-p[b]||a-b)}
+function enc(t,k){const o=order(t.length,k);return o.map(i=>t[i]).join("")}
+function dec(c,k){const o=order(c.length,k),r=[];o.forEach((p,j)=>r[p]=c[j]);return r.join("")}
+function grid(el,t,k,anim){
+  const p=pat(t.length,k);el.innerHTML="";el.style.gridTemplateColumns="repeat("+t.length+",2rem)";
+  for(let r=0;r<k;r++)for(let c=0;c<t.length;c++){
+    const d=document.createElement("div");d.className="c e";
+    if(p[c]===r){d.textContent=t[c];d.style.background=COL[r%COL.length];d.className="c f"+(anim?" h":"");
+      if(anim)setTimeout(()=>d.classList.remove("h"),c*140)}
+    el.appendChild(d)}
+}
+function railsText(t,k){const p=pat(t.length,k);let s=[];for(let r=0;r<k;r++)s.push("Rail "+(r+1)+": "+[...t].filter((_,i)=>p[i]===r).join(""));return s.join("<br>")}
+function clean(s){return s.toUpperCase().replace(/[^A-Z]/g,"")}
+function score(s){let n=0;for(let i=0;i<s.length-1;i++){if(BI.includes(s.substr(i,2)))n+=2;if(i<s.length-2&&TRI.includes(s.substr(i,3)))n+=5}return n}
+let mode="e";
+function demo(anim){
+  let t=$("inp").value.trim().toUpperCase();if($("ns").checked)t=t.replace(/\s+/g,"");
+  const k=Math.min(+$("k").value,Math.max(2,t.length));$("kv").textContent=k;
+  if(!t){$("res").textContent="";$("demoGrid").innerHTML="";$("rails").innerHTML="";return}
+  const out=mode==="e"?enc(t,k):dec(t,k),plain=mode==="e"?t:out;
+  $("res").textContent=out;
+  const show=plain.slice(0,40);grid($("demoGrid"),show,k,anim);
+  $("rails").innerHTML=railsText(show,k)+(plain.length>40?"<br>(diagram shows the first 40 characters)":"");
+}
+function setMode(m){mode=m;$("mE").setAttribute("aria-pressed",m==="e");$("mD").setAttribute("aria-pressed",m==="d");demo(false)}
+function chart(text){
+  const cnt=new Array(26).fill(0);let n=0;for(const ch of clean(text)){cnt[ch.charCodeAt(0)-65]++;n++}
+  $("chart").innerHTML=cnt.map((c,i)=>{const p=n?c/n*100:0;return '<div class="col"><div class="pair"><i style="height:'+(p/13*100)+'%;background:var(--acc)"></i><i style="height:'+(EN[i]/13*100)+'%;background:var(--acc2)"></i></div><small>'+String.fromCharCode(65+i)+'</small></div>'}).join("")}
+function attack(){
+  const raw=$("ct").value,t=clean(raw),crib=clean($("crib").value);
+  chart(raw);
+  if(t.length<4){$("best").textContent="Paste at least a few letters of ciphertext.";$("tb").innerHTML="";return}
+  const res=[];for(let k=2;k<=Math.min(t.length-1,25);k++){const d=dec(t,k);res.push({k,d,s:score(d),c:crib&&d.includes(crib)})}
+  res.sort((a,b)=>(b.c-a.c)||(b.s-a.s));
+  const top=res.slice(0,6),mx=Math.max(1,...top.map(r=>r.s));
+  $("best").innerHTML="Best guess: <b>"+top[0].k+" rails</b><br><span class='mono'>"+top[0].d+"</span>";
+  $("tb").innerHTML=top.map((r,i)=>"<tr"+(i?"":" class='best'")+"><td>"+r.k+"</td><td><div class='bar' style='width:"+Math.max(3,r.s/mx*100)+"%'></div>"+r.s+"</td><td class='mono'>"+r.d.slice(0,60)+(r.d.length>60?"…":"")+"</td><td>"+(crib?(r.c?"found":"no"):"-")+"</td></tr>").join("");
+}
+function hero(){grid($("heroGrid"),"RAILFENCE",3,true)}
+$("exGrid").dataset.x=1;grid($("exGrid"),"HELLOWORLD",3,false);hero();
+$("k").oninput=()=>demo(false);$("inp").oninput=()=>demo(false);$("ns").onchange=()=>demo(false);
+$("mE").onclick=()=>setMode("e");$("mD").onclick=()=>setMode("d");$("an").onclick=()=>demo(true);
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("res").textContent);$("cp").textContent="Copied"}catch(e){$("cp").textContent="Select and copy manually"}setTimeout(()=>$("cp").textContent="Copy result",1500)};
+$("run").onclick=attack;$("ct").oninput=attack;$("crib").oninput=attack;
+$("ct").value=enc("INFORMATIONSECURITYPROTECTSDATAFROMATTACKERSWHOTRYTOREADITWITHOUTPERMISSION",4);
+$("theme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=dark?"light":"dark"};
+demo(false);attack();
+</script>
+</body>
+</html>
